@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Money Clicker Empire</title>
+
+<style>
+body{
+    margin:0;
+    text-align:center;
+    font-family:Arial;
+    background:linear-gradient(135deg,#141e30,#243b55);
+    color:white;
+}
+
+.card{
+    background:rgba(255,255,255,0.1);
+    padding:15px;
+    margin:15px auto;
+    width:95%;
+    max-width:450px;
+    border-radius:12px;
+}
+
+button{
+    padding:10px 15px;
+    margin:5px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.earn{background:gold;color:black;}
+.spin{background:#ff9800;}
+.worker{background:#00e676;}
+.skin{background:#9c27b0;color:white;}
+</style>
+</head>
+<body>
+
+<h1>🏢 Money Clicker Empire</h1>
+
+<div class="card">
+<h2>¥ <span id="money">0</span></h2>
+<h3>💎 <span id="gems">0</span></h3>
+<h3>👷 Workers: <span id="workers">0</span></h3>
+
+<button class="earn" onclick="earn()">Tap</button>
+<button class="spin" onclick="spin()">Lucky Spin (3💎)</button>
+<button class="worker" onclick="hireWorker()">Hire Worker (¥500)</button>
+<button class="skin" onclick="changeSkin()">Change Skin (10💎)</button>
+</div>
+
+<script>
+let money=0;
+let gems=0;
+let workers=0;
+let autoIncome=10;
+
+if(localStorage.getItem("save")){
+    let save=JSON.parse(localStorage.getItem("save"));
+    money=save.money;
+    gems=save.gems;
+    workers=save.workers;
+    autoIncome=save.autoIncome;
+}
+
+function save(){
+    localStorage.setItem("save",
+    JSON.stringify({money,gems,workers,autoIncome}));
+}
+
+function update(){
+    document.getElementById("money").innerText=money;
+    document.getElementById("gems").innerText=gems;
+    document.getElementById("workers").innerText=workers;
+    save();
+}
+
+function earn(){
+    money+=10;
+    if(Math.random()<0.1) gems++;
+    update();
+}
+
+function spin(){
+    if(gems<3){alert("Not enough gems!");return;}
+    gems-=3;
+
+    let reward=Math.floor(Math.random()*3);
+
+    if(reward==0){
+        money+=500;
+        alert("You won ¥500!");
+    }else if(reward==1){
+        gems+=5;
+        alert("You won 5 Gems!");
+    }else{
+        autoIncome+=50;
+        alert("Auto income boosted!");
+    }
+    update();
+}
+
+function hireWorker(){
+    if(money>=500){
+        money-=500;
+        workers++;
+        autoIncome+=20;
+        update();
+    }else alert("Need ¥500!");
+}
+
+function changeSkin(){
+    if(gems>=10){
+        gems-=10;
+        document.body.style.background=
+        "linear-gradient(135deg,#42275a,#734b6d)";
+        update();
+    }else alert("Need 10 Gems!");
+}
+
+setInterval(function(){
+    money+=autoIncome+(workers*20);
+    update();
+},1000);
+
+update();
+</script>
+
+</body>
+</html>
